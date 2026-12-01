@@ -1,6 +1,10 @@
+import { inject, Service } from '@angular/core';
+import { Preferences } from '../core/preferences';
+
 /** Tiny synthesized sound effects via Web Audio — no audio assets needed. */
+@Service()
 export class Sound {
-  muted = false;
+  private readonly prefs = inject(Preferences);
   private ctx?: AudioContext;
 
   /** Must be called from a user gesture before sounds can play. */
@@ -30,7 +34,7 @@ export class Sound {
 
   private tone(from: number, to: number, dur: number, type: OscillatorType, vol: number, delay = 0): void {
     const ctx = this.ctx;
-    if (this.muted || !ctx || ctx.state !== 'running') return;
+    if (this.prefs.muted() || !ctx || ctx.state !== 'running') return;
     const t = ctx.currentTime + delay;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();

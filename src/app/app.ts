@@ -11,9 +11,8 @@ import {
 import { GameEngine, GameState, WORLD_H_MAX, WORLD_H_MIN, WORLD_W } from './game/engine';
 import { Renderer } from './game/renderer';
 import { Sound } from './game/sound';
+import { Preferences } from './core/preferences';
 
-const BEST_KEY = 'sky-flapper:best';
-const MUTE_KEY = 'sky-flapper:muted';
 const FIXED_DT = 1 / 120;
 const MAX_FRAME_W = 506; // px; keeps the game from getting huge on big screens
 
@@ -32,24 +31,25 @@ export class App {
   protected readonly frameH = signal(0);
   protected readonly state = signal<GameState>('ready');
   protected readonly score = signal(0);
-  protected readonly best = signal(readNumber(BEST_KEY));
   protected readonly newBest = signal(false);
-  protected readonly muted = signal(readNumber(MUTE_KEY) === 1);
   protected readonly paused = signal(false);
+
+  private readonly prefs = inject(Preferences);
+  private readonly sound = inject(Sound);
+  protected readonly best = this.prefs.best;
+  protected readonly muted = this.prefs.muted;
 
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   private readonly fit = viewChild.required<ElementRef<HTMLElement>>('fit');
   private ctx?: CanvasRenderingContext2D;
   private resizeObserver?: ResizeObserver;
   private readonly engine = new GameEngine();
-  private readonly sound = new Sound();
   private renderer?: Renderer;
   private rafId = 0;
   private lastTs = 0;
   private acc = 0;
 
   constructor() {
-    this.sound.muted = this.muted();
     afterNextRender(() => this.start());
     inject(DestroyRef).onDestroy(() => {
       cancelAnimationFrame(this.rafId);
@@ -84,9 +84,7 @@ export class App {
 
   protected toggleMute(ev?: Event): void {
     ev?.stopPropagation();
-    this.muted.update((m) => !m);
-    this.sound.muted = this.muted();
-    writeValue(MUTE_KEY, this.muted() ? '1' : '0');
+    this.prefs.toggleMute();
   }
 
   private press(): void {
@@ -157,11 +155,7 @@ export class App {
     }
     if (ev.crashed) {
       this.sound.crash();
-      if (this.engine.score > this.best()) {
-        this.best.set(this.engine.score);
-        this.newBest.set(true);
-        writeValue(BEST_KEY, String(this.engine.score));
-      }
+      if (this.prefs.recordScore(this.engine.score)) this.newBest.set(true);
       navigator.vibrate?.(80);
     }
     if (ev.crashed || ev.flapped) this.syncState();
@@ -173,18 +167,3 @@ export class App {
   }
 }
 
-function readNumber(key: string): number {
-  try {
-    return Number(localStorage.getItem(key)) || 0;
-  } catch {
-    return 0;
-  }
-}
-
-function writeValue(key: string, value: string): void {
-  try {
-    localStorage.setItem(key, value);
-  } catch {
-    /* storage unavailable — ignore */
-  }
-}

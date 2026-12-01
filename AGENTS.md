@@ -32,11 +32,12 @@ There is no test runner. The default vitest/jsdom setup was removed on purpose (
 
 ```
 src/app/
-  app.ts / app.html / app.css   Root component: game loop, input, HUD/overlays, persistence
+  app.ts / app.html / app.css   Root component: game loop, input, HUD/overlays
   app.config.ts                 Providers (no router: single-screen app)
+  core/preferences.ts           Preferences service: best score + mute, signals mirrored to localStorage
   game/engine.ts                Pure simulation: physics, pillars, collisions, scoring, difficulty
   game/renderer.ts              Canvas drawing: sky, sun, clouds, parallax hills, pillars, ground, bird
-  game/sound.ts                 Synthesized sound effects (flap, score, crash)
+  game/sound.ts                 Sound service: synthesized sound effects (flap, score, crash)
 src/styles.css                  Global page styles
 ```
 
@@ -55,13 +56,14 @@ All gameplay constants are at the top of `engine.ts`: gravity, flap velocity, pi
 
 ### Persistence
 
-The best score (`sky-flapper:best`) and mute setting (`sky-flapper:muted`) are stored in `localStorage`. Every access is wrapped in try/catch because storage can be unavailable. Keep that pattern.
+The `Preferences` service (`core/preferences.ts`) owns the best score (`sky-flapper:best`) and mute setting (`sky-flapper:muted`). It exposes them as read-only signals, changes them through methods (`recordScore()`, `toggleMute()`), and writes them to `localStorage` in effects. Every storage access is wrapped in try/catch because storage can be unavailable. Keep that pattern.
 
 ## Conventions
 
 - Standalone components, `ChangeDetectionStrategy.OnPush`, signals for UI state, and the new control flow (`@if`, `@for`).
 - No zone.js: the app is zoneless. Don't add zone-dependent code.
 - Bind host events with the component `host` metadata, not `@HostListener`.
+- App-wide singletons (`Preferences`, `Sound`) are `@Service()` classes injected with `inject()`. `GameEngine` and `Renderer` stay plain classes with no Angular imports.
 - Code style is configured in Prettier (`.prettierrc`) and `.editorconfig`.
 - Keep the bundle small. Don't add runtime dependencies without a clear need; the initial bundle is about 40 kB transferred.
 - Input: pointer (mouse/touch), Space / ↑ / W / Enter to flap, P / Esc to pause, M to mute. On-canvas buttons call `stopPropagation()` on `pointerdown` so pressing them doesn't also flap.
