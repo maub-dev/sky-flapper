@@ -4,11 +4,11 @@ A tap-to-flap arcade game that runs entirely in the browser, built with **Angula
 
 ## How to play
 
-| Action | Input |
-| --- | --- |
-| Flap | Click / tap, <kbd>Space</kbd>, <kbd>↑</kbd>, <kbd>W</kbd> |
-| Pause | <kbd>P</kbd> / <kbd>Esc</kbd> or the pause button |
-| Mute | <kbd>M</kbd> or the speaker button |
+| Action | Input                                                     |
+| ------ | --------------------------------------------------------- |
+| Flap   | Click / tap, <kbd>Space</kbd>, <kbd>↑</kbd>, <kbd>W</kbd> |
+| Pause  | <kbd>P</kbd> / <kbd>Esc</kbd> or the pause button         |
+| Mute   | <kbd>M</kbd> or the speaker button                        |
 
 Fly through the gaps between the stone pillars. Each pillar you pass scores a point, and the game speeds up and the gaps get narrower as your score goes up. Your best score is saved in your browser.
 

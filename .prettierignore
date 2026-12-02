@@ -1,0 +1,13 @@
+# Build output and caches
+/dist
+/.angular
+/coverage
+
+# Dependencies and lockfiles
+/node_modules
+package-lock.json
+
+# Locally installed agent skills
+/.agents
+/.claude/skills
+skills-lock.json

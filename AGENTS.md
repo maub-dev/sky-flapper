@@ -24,7 +24,12 @@ npm install
 npm start                                   # dev server at http://localhost:4200
 npm run build                               # production build -> dist/sky-flapper/browser
 npx ng build --base-href /sky-flapper/      # build exactly as GitHub Pages serves it
+npm run lint                                # ESLint (angular-eslint) on src/**/*.ts and *.html
+npm run format                              # Prettier: format every file
+npm run format:check                        # Prettier: check formatting without writing
 ```
+
+Run `npm run lint` and `npm run format:check` before committing; both must pass.
 
 There is no test runner. The default vitest/jsdom setup was removed on purpose (npm failed to install it, and the game didn't need it). Check engine changes by running the engine headlessly instead. `src/app/game/engine.ts` has no imports, so you can copy it next to a small driver script and run that with `node` (Node 24 strips TypeScript types natively).
 
@@ -64,7 +69,8 @@ The `Preferences` service (`core/preferences.ts`) owns the best score (`sky-flap
 - No zone.js: the app is zoneless. Don't add zone-dependent code.
 - Bind host events with the component `host` metadata, not `@HostListener`.
 - App-wide singletons (`Preferences`, `Sound`) are `@Service()` classes injected with `inject()`. `GameEngine` and `Renderer` stay plain classes with no Angular imports.
-- Code style is configured in Prettier (`.prettierrc`) and `.editorconfig`.
+- Formatting is Prettier's job (`.prettierrc`, `.prettierignore`, `.editorconfig`); linting is ESLint's (`eslint.config.js`, set up with `ng add angular-eslint`). `eslint-config-prettier` stays last in the ESLint config so the two never conflict. Don't add formatting rules to ESLint.
+- Line endings are LF everywhere (`.gitattributes`), matching Prettier's default.
 - Keep the bundle small. Don't add runtime dependencies without a clear need; the initial bundle is about 40 kB transferred.
 - Input: pointer (mouse/touch), Space / ↑ / W / Enter to flap, P / Esc to pause, M to mute. On-canvas buttons call `stopPropagation()` on `pointerdown` so pressing them doesn't also flap.
 - Don't disable zoom in the viewport meta tag (`maximum-scale`, `user-scalable=no`), because it fails accessibility. The frame's `touch-action: none` already stops the browser from zooming or scrolling while you play.

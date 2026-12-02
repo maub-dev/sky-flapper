@@ -32,7 +32,14 @@ export class Sound {
     this.tone(300, 60, 0.35, 'sawtooth', 0.2);
   }
 
-  private tone(from: number, to: number, dur: number, type: OscillatorType, vol: number, delay = 0): void {
+  private tone(
+    from: number,
+    to: number,
+    dur: number,
+    type: OscillatorType,
+    vol: number,
+    delay = 0,
+  ): void {
     const ctx = this.ctx;
     if (this.prefs.muted() || !ctx || ctx.state !== 'running') return;
     const t = ctx.currentTime + delay;

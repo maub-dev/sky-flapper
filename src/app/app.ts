@@ -166,4 +166,3 @@ export class App {
     this.score.set(this.engine.score);
   }
 }
-

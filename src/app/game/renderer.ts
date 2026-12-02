@@ -63,7 +63,11 @@ export class Renderer {
     for (const cl of CLOUDS) {
       const x = ((((cl.x - offset * cl.s) % span) + span) % span) - 80;
       c.beginPath();
-      for (const [dx, dy, rx, ry] of [[0, 0, 34, 12], [20, -8, 22, 13], [-16, -4, 18, 10]]) {
+      for (const [dx, dy, rx, ry] of [
+        [0, 0, 34, 12],
+        [20, -8, 22, 13],
+        [-16, -4, 18, 10],
+      ]) {
         c.moveTo(x + (dx + rx) * cl.s, cl.y + dy * cl.s);
         c.ellipse(x + dx * cl.s, cl.y + dy * cl.s, rx * cl.s, ry * cl.s, 0, 0, Math.PI * 2);
       }
@@ -71,7 +75,13 @@ export class Renderer {
     }
   }
 
-  private hills(offset: number, aboveGround: number, color: string, amp: number, freq: number): void {
+  private hills(
+    offset: number,
+    aboveGround: number,
+    color: string,
+    amp: number,
+    freq: number,
+  ): void {
     const c = this.ctx;
     const base = this.playH - aboveGround;
     c.fillStyle = color;
@@ -79,7 +89,8 @@ export class Renderer {
     c.moveTo(0, this.playH);
     for (let x = 0; x <= WORLD_W; x += 6) {
       const wx = x + offset;
-      const y = base - amp * (0.5 + 0.3 * Math.sin(wx * freq) + 0.2 * Math.sin(wx * freq * 2.7 + 1.3));
+      const y =
+        base - amp * (0.5 + 0.3 * Math.sin(wx * freq) + 0.2 * Math.sin(wx * freq * 2.7 + 1.3));
       c.lineTo(x, y);
     }
     c.lineTo(WORLD_W, this.playH);
@@ -225,7 +236,14 @@ export class Renderer {
   }
 }
 
-function roundRect(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
+function roundRect(
+  c: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+): void {
   c.beginPath();
   c.moveTo(x + r, y);
   c.arcTo(x + w, y, x + w, y + h, r);
