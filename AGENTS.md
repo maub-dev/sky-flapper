@@ -31,6 +31,8 @@ npm run format:check                        # Prettier: check formatting without
 
 Run `npm run lint` and `npm run format:check` before committing; both must pass.
 
+A pre-commit hook (Husky + lint-staged) runs automatically on staged files: `eslint --fix --max-warnings=0` then `prettier --write` on `*.ts`/`*.html`, and `prettier --write` on JS/JSON/CSS/MD/YAML. Fixes are added to the commit; any remaining ESLint error or warning aborts it. `npm install` sets the hook up through the `prepare` script. Config: `.husky/pre-commit` and the `lint-staged` key in `package.json`. Don't bypass it with `--no-verify`; fix the problem instead.
+
 There is no test runner. The default vitest/jsdom setup was removed on purpose (npm failed to install it, and the game didn't need it). Check engine changes by running the engine headlessly instead. `src/app/game/engine.ts` has no imports, so you can copy it next to a small driver script and run that with `node` (Node 24 strips TypeScript types natively).
 
 ## Architecture
