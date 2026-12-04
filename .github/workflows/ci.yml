@@ -26,10 +26,15 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
+      - id: install
+        run: npm ci
+      # The checks below run even if an earlier one fails, so a PR reports every problem at once.
       - name: Lint (whole project)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run lint -- --max-warnings=0
       - name: Check formatting (whole project)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run format:check
       - name: Build
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npx ng build --base-href "/${{ github.event.repository.name }}/"
