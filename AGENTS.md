@@ -77,9 +77,19 @@ The `Preferences` service (`core/preferences.ts`) owns the best score (`sky-flap
 - Input: pointer (mouse/touch), Space / ↑ / W / Enter to flap, P / Esc to pause, M to mute. On-canvas buttons call `stopPropagation()` on `pointerdown` so pressing them doesn't also flap.
 - Don't disable zoom in the viewport meta tag (`maximum-scale`, `user-scalable=no`), because it fails accessibility. The frame's `touch-action: none` already stops the browser from zooming or scrolling while you play.
 
+## Workflow and CI
+
+`main` is protected by a GitHub ruleset: no direct pushes, force pushes, or deletion. Every change goes through a pull request:
+
+1. Create a branch (`git switch -c <name>`), commit, and push it. The pre-commit hook also refuses commits made on `main`.
+2. Open a pull request against `main`. `.github/workflows/ci.yml` runs the `verify` job on the whole project: `npm run lint -- --max-warnings=0`, `npm run format:check`, and a production build.
+3. Merge only when `verify` passes and the PR is approved. The `verify` check can't be bypassed. The repository admin can bypass the approval rule when they are the only reviewer.
+
+The `verify` job name is the required status check in the ruleset; if you rename it, update the ruleset (Settings → Rules) too.
+
 ## Deployment
 
-`.github/workflows/deploy.yml` builds on every push to `main` (and on manual dispatch) and deploys `dist/sky-flapper/browser` to GitHub Pages. The base href comes from the repository name (`/sky-flapper/`). If you rename the repo or the Angular project, update the workflow's output path to match.
+`.github/workflows/deploy.yml` runs on every push to `main` (in practice, every merged pull request) and on manual dispatch. It builds and deploys `dist/sky-flapper/browser` to GitHub Pages. The base href comes from the repository name (`/sky-flapper/`). If you rename the repo or the Angular project, update the workflow's output path to match.
 
 ## Gotchas
 
