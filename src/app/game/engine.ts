@@ -220,3 +220,8 @@ function circleRect(
   const dy = cy - ny;
   return dx * dx + dy * dy < r * r;
 }
+
+export function   badHelper(x: any) {
+  let unused = 1
+  return x
+}
