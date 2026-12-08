@@ -24,16 +24,26 @@ npm install
 npm start                                   # dev server at http://localhost:4200
 npm run build                               # production build -> dist/sky-flapper/browser
 npx ng build --base-href /sky-flapper/      # build exactly as GitHub Pages serves it
+npm test                                    # unit tests in watch mode
+npm run test:coverage                       # single run with coverage, fails below 90%
 npm run lint                                # ESLint (angular-eslint) on src/**/*.ts and *.html
 npm run format                              # Prettier: format every file
 npm run format:check                        # Prettier: check formatting without writing
 ```
 
-Run `npm run lint` and `npm run format:check` before committing; both must pass.
+Run `npm run lint`, `npm run format:check`, and `npm run test:coverage` before committing; all must pass.
 
 A pre-commit hook (Husky + lint-staged) runs automatically on staged files: `eslint --fix --max-warnings=0` then `prettier --write` on `*.ts`/`*.html`, and `prettier --write` on JS/JSON/CSS/MD/YAML. Fixes are added to the commit; any remaining ESLint error or warning aborts it. `npm install` sets the hook up through the `prepare` script. Config: `.husky/pre-commit` and the `lint-staged` key in `package.json`. Don't bypass it with `--no-verify`; fix the problem instead.
 
-There is no test runner. The default vitest/jsdom setup was removed on purpose (npm failed to install it, and the game didn't need it). Check engine changes by running the engine headlessly instead. `src/app/game/engine.ts` has no imports, so you can copy it next to a small driver script and run that with `node` (Node 24 strips TypeScript types natively).
+### Tests
+
+Unit tests use **Vitest** with jsdom, run by Angular's `@angular/build:unit-test` builder (the `test` target in `angular.json`; there is no `vitest.config`). Specs sit next to the code as `*.spec.ts` and use the Vitest globals (`describe`, `it`, `vi`).
+
+- Coverage must be at least **90% in every file** (statements, branches, functions, lines). `npm run test:coverage` fails below that, and CI runs it. The HTML report goes to `coverage/`.
+- Every behavior change needs a test. Don't lower the thresholds or exclude files to make them pass.
+- jsdom has no canvas, `ResizeObserver`, or Web Audio. Shared fakes are in `src/testing/browser-fakes.ts` (excluded from the app build): `FakeCanvas` records draw calls, and `FakeFrames` advances `requestAnimationFrame` by hand.
+- Test `App` from the outside (key and pointer events, DOM, recorded draw calls), not through private members. The app is zoneless: act, `await fixture.whenStable()`, then assert; don't call `detectChanges()`.
+- Mock `Math.random` when pillar positions matter.
 
 ## Architecture
 
@@ -46,6 +56,7 @@ src/app/
   game/renderer.ts              Canvas drawing: sky, sun, clouds, parallax hills, pillars, ground, bird
   game/sound.ts                 Sound service: synthesized sound effects (flap, score, crash)
 src/styles.css                  Global page styles
+src/testing/browser-fakes.ts    Test fakes for canvas, animation frames, and ResizeObserver
 ```
 
 The code is split by responsibility. Keep it that way:
@@ -82,7 +93,7 @@ The `Preferences` service (`core/preferences.ts`) owns the best score (`sky-flap
 `main` is protected by a GitHub ruleset: no direct pushes, force pushes, or deletion. Every change goes through a pull request:
 
 1. Create a branch (`git switch -c <name>`), commit, and push it. The pre-commit hook also refuses commits made on `main`.
-2. Open a pull request against `main`. `.github/workflows/ci.yml` runs the `verify` job on the whole project: `npm run lint -- --max-warnings=0`, `npm run format:check`, and a production build.
+2. Open a pull request against `main`. `.github/workflows/ci.yml` runs the `verify` job on the whole project: `npm run lint -- --max-warnings=0`, `npm run format:check`, `npm run test:coverage`, and a production build.
 3. Merge only when `verify` passes and the PR is approved. The `verify` check can't be bypassed. The repository admin can bypass the approval rule when they are the only reviewer.
 
 The `verify` job name is the required status check in the ruleset; if you rename it, update the ruleset (Settings → Rules) too.
