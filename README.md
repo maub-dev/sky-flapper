@@ -18,6 +18,8 @@ Fly through the gaps between the stone pillars. Each pillar you pass scores a po
 npm install
 npm start          # http://localhost:4200
 npm run build      # production build in dist/sky-flapper/browser
+npm test           # unit tests (Vitest), re-run on change
+npm run test:coverage   # single run with coverage (minimum 90% per file)
 ```
 
 ## Project structure

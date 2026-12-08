@@ -6,6 +6,8 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
+    "test": "ng test",
+    "test:coverage": "ng test --no-watch --coverage",
     "lint": "ng lint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -26,14 +28,17 @@
     "@angular/cli": "^22.3.0",
     "@angular/compiler-cli": "^22.3.0",
     "@eslint/js": "^10.0.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "angular-eslint": "22.8.0",
     "eslint": "^10.14.0",
     "eslint-config-prettier": "^10.1.9",
     "husky": "^9.1.7",
+    "jsdom": "^31.0.1",
     "lint-staged": "^17.6.3",
     "prettier": "^3.8.1",
     "typescript": "~6.0.3",
-    "typescript-eslint": "8.72.2"
+    "typescript-eslint": "8.72.2",
+    "vitest": "^5.1.2"
   },
   "lint-staged": {
     "*.{ts,html}": [
